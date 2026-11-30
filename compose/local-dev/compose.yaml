@@ -29,37 +29,37 @@ services:
     depends_on:
       - ai-proxy
 
-  ai-proxy:
-    build: ../../../ai-proxy
-    ports:
-      - "3000:3000"
-    environment:
-      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/aiproxy"
-    env_file:
-      - .env
-    volumes:
-      - ../../../ai-proxy:/app
-      - /app/node_modules
-      - ./ai-proxy-config.yaml:/app/config.yaml:ro
-      - ./models.yaml:/app/models.yaml:ro
-      - ./ai-proxy-token-plugin.js:/plugins/token.js:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  # litellm:
-  #   image: ghcr.io/berriai/litellm:main-latest
+  # ai-proxy:
+  #   build: ../../../ai-proxy
   #   ports:
-  #     - "4000:4000"
+  #     - "3000:3000"
   #   environment:
-  #     DATABASE_URL: postgresql://postgres:postgres@postgres:5432/litellm
-  #     LITELLM_MASTER_KEY: "${LITELLM_MASTER_KEY:-sk-dev-local}"
+  #     DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/aiproxy"
+  #   env_file:
+  #     - .env
   #   volumes:
-  #     - ./litellm-config.yaml:/app/config.yaml:ro
-  #   command: ["--config", "/app/config.yaml", "--port", "4000"]
+  #     - ../../../ai-proxy:/app
+  #     - /app/node_modules
+  #     - ./ai-proxy-config.yaml:/app/config.yaml:ro
+  #     - ./models.yaml:/app/models.yaml:ro
+  #     - ./ai-proxy-token-plugin.js:/plugins/token.js:ro
   #   depends_on:
   #     postgres:
   #       condition: service_healthy
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/litellm
+      LITELLM_MASTER_KEY: "${LITELLM_MASTER_KEY:-sk-dev-local}"
+    volumes:
+      - ./litellm-config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:16

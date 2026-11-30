@@ -1,0 +1,35 @@
+# Open WebUI only, for testing the argonath PDF remediation tool.
+# Open WebUI uses prod LiteLLM; the tool calls prod argonath's remediation service
+# through a kubectl port-forward on the host (cmds/local-dev-argonath/start.sh).
+# See README.md in this directory.
+services:
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.11.0
+    ports:
+      - "8080:8080"
+    environment:
+      ENABLE_OLLAMA_API: "False"
+      ENABLE_OPENAI_API: "True"
+      BYPASS_EMBEDDING_AND_RETRIEVAL: "True"
+      ENABLE_OAUTH_SIGNUP: "true"
+      ENABLE_OAUTH_PERSISTENT_CONFIG: "false"
+      ENABLE_FORWARD_USER_INFO_HEADERS: "true"
+      OAUTH_MERGE_ACCOUNTS_BY_EMAIL: "True"
+      OAUTH_CLIENT_ID: "ollama"
+      WEBUI_URL: "http://localhost:8080"
+      OPENID_PROVIDER_URL: "https://auth.library.ucdavis.edu/realms/internal/.well-known/openid-configuration"
+      OAUTH_PROVIDER_NAME: "UC Davis CAS"
+      OAUTH_SCOPES: "openid profile email groups"
+      ENABLE_PASSWORD_AUTH: "false"
+      ENABLE_LOGIN_FORM: "false"
+      WEBUI_NAME: "Samwise (argonath dev)"
+    env_file:
+      - .env
+    volumes:
+      - open-webui:/app/backend/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  open-webui:
