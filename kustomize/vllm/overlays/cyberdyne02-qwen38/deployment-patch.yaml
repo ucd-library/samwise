@@ -30,7 +30,7 @@ spec:
             - --port
             - "8000"
             - --gpu-memory-utilization
-            - "0.85"
+            - "0.80"
             - --max-model-len
             - "131072"
             - --kv-cache-dtype
