@@ -62,6 +62,44 @@ data:
             chat_template_kwargs:
               enable_thinking: true
 
+      - model_name: qwen3.8-fp8-fast:27b
+        litellm_params:
+          model: openai/Qwen/Qwen3.8-27B-FP8
+          api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
+          api_key: "_none_"
+          input_cost_per_token: 0.000001
+          output_cost_per_token: 0.000005
+
+      - model_name: qwen3.8-fp8-thinking:27b
+        litellm_params:
+          model: openai/Qwen/Qwen3.8-27B-FP8
+          api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
+          api_key: "_none_"
+          input_cost_per_token: 0.000001
+          output_cost_per_token: 0.000005
+          extra_body:
+            chat_template_kwargs:
+              enable_thinking: true
+
+      - model_name: qwen3.8-fp8-fast:27b
+        litellm_params:
+          model: openai/Qwen/Qwen3.8-27B-FP8
+          api_base:  http://cyberdyne04-qwen38-vllm:8000/v1
+          api_key: "_none_"
+          input_cost_per_token: 0.000001
+          output_cost_per_token: 0.000005
+
+      - model_name: qwen3.8-fp8-thinking:27b
+        litellm_params:
+          model: openai/Qwen/Qwen3.8-27B-FP8
+          api_base:  http://cyberdyne04-qwen38-vllm:8000/v1
+          api_key: "_none_"
+          input_cost_per_token: 0.000001
+          output_cost_per_token: 0.000005
+          extra_body:
+            chat_template_kwargs:
+              enable_thinking: true
+
       # cyberdyne02: embedding model
       # - model_name: qwen3-embed:4b
       #   litellm_params:

@@ -53,10 +53,16 @@
       "path" : "kustomize/open-webui"
     },
     {
+      "path" : "kustomize/vllm/overlays/cyberdyne01-qwen38"
+    },
+    {
       "path" : "kustomize/vllm/overlays/cyberdyne02-qwen38"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne01-qwen38"
+      "path" : "kustomize/vllm/overlays/cyberdyne03-qwen38"
+    },
+    {
+      "path" : "kustomize/vllm/overlays/cyberdyne04-qwen38"
     },
     {
       "path" : "kustomize/litellm"
