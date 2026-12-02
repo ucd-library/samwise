@@ -9,7 +9,7 @@ data:
   DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/samwise"
   ENABLE_OAUTH_SIGNUP: "true"
   ENABLE_OAUTH_PERSISTENT_CONFIG: "false"
-  OAUTH_CLIENT_ID: "ollama"
+  OAUTH_CLIENT_ID: "samwise"
   WEBUI_URL: "http://localhost:8080"
   OPENID_PROVIDER_URL: "https://auth.library.ucdavis.edu/realms/internal/.well-known/openid-configuration"
   OAUTH_PROVIDER_NAME: "UC Davis CAS"
