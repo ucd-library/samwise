@@ -42,6 +42,12 @@
         "gcsmName" : "samwise-litellm-master-key",
         "k8sProperty" : "master-key"
       }]
+    },{
+      "k8sName" : "hf-token",
+      "mappings" : [{
+        "gcsmName" : "samwise-hf-token",
+        "k8sProperty" : "token"
+      }]
     }]
   },
 

@@ -4,6 +4,12 @@ metadata:
   name: litellm
 spec:
   replicas: 1
+  # start the new pod and wait for it to be ready before removing the old one
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: litellm
@@ -12,6 +18,8 @@ spec:
       labels:
         app: litellm
     spec:
+      # allow in-flight (streaming) requests to finish; matches router_settings.timeout
+      terminationGracePeriodSeconds: 360
       containers:
         - name: litellm
           image: ghcr.io/berriai/litellm:main-latest
@@ -22,6 +30,25 @@ spec:
             - "4000"
           ports:
             - containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /health/readiness
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/liveliness
+              port: 4000
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            failureThreshold: 4
+          lifecycle:
+            # give the service time to drop this pod's endpoint before SIGTERM
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           env:
             - name: LITELLM_MASTER_KEY
               valueFrom:

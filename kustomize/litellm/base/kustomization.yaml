@@ -4,4 +4,10 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - service.yaml
-  - configmap.yaml
+
+# generated with a content hash suffix so any config.yaml change
+# triggers a (zero-downtime) rolling update of the litellm deployment
+configMapGenerator:
+  - name: litellm-config
+    files:
+      - config.yaml

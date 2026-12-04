@@ -162,6 +162,28 @@ graph TD
   LiteLLM --> C2
 ```
 
+---
+
+## Model & Runtime References
+
+All vLLM nodes use the base image `vllm/vllm-openai:v0.34.0` ([release notes](https://github.com/vllm-project/vllm/releases/tag/v0.34.0)) unless an overlay overrides it.
+
+### cyberdyne04: Qwen4-35B-A3B-FP8 (Dell Pro Precision, NVIDIA GB10)
+
+Overlay: `kustomize/vllm/overlays/cyberdyne04-qwen4`. LiteLLM models: `qwen4-fp8-fast:35b`, `qwen4-fp8-thinking:35b`.
+
+- [vLLM recipe: DGX Spark / GB10](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=dgx_spark_gb10) (our args are based on this)
+- [vLLM recipe: all hardware](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)
+- [Model card: Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
+- [Model card: Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (sampling parameters, thinking controls)
+- [`vllm/vllm-openai:qwen4` image](https://hub.docker.com/r/vllm/vllm-openai/tags?name=qwen4)
+
+GB10 notes:
+- The GB10 (SM121) does not support the NVFP4 KV cache the recipe uses on other Blackwell GPUs, so we use `--kv-cache-dtype fp8`. The QSA indexer cache is also FP8 (`--attention-config.indexer_kv_dtype fp8`).
+- CPU and GPU share 128 GB of memory. `--gpu-memory-utilization 0.75` leaves room for the host, including the roughly 20 GB N-gram embedding table that vLLM offloads to host RAM. Do not raise it.
+- The overlay pins `vllm/vllm-openai:qwen4` because v0.34.0 does not include the `qwen4` tool and reasoning parsers. Remove the `image:` override once a tagged vLLM release includes them.
+- We leave out the recipe's `--disable-flashinfer-autotune`: it speeds up startup but slows prefill.
+
 > "You've left out one of the chief characters, Samwise the Brave. Frodo wouldn't have got far without Sam."
 >
 > \- Frodo Baggins

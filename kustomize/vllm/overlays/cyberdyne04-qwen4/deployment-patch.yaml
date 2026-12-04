@@ -20,15 +20,39 @@ spec:
           operator: Equal
           value: gpu-inference
           effect: NoSchedule
+      # pre-fetch weights (~60GB incl. n-gram table) into the shared hf cache so
+      # vllm startup is not bound by download time (engine startup times out at 600s).
+      # no-op when the model is already cached.
+      initContainers:
+        - name: model-download
+          image: vllm/vllm-openai:qwen4
+          command: ["hf", "download", "Qwen/Qwen4-35B-A3B-FP8"]
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+                  optional: true
+          volumeMounts:
+            - name: vllm-cache
+              mountPath: /root/.cache/huggingface
       containers:
         - name: vllm
+          # v0.34.0 does not ship the qwen4 tool/reasoning parsers; use the
+          # Qwen4 build from the vllm recipe until a tagged release includes them
+          image: vllm/vllm-openai:qwen4
           env:
             - name: VLLM_USE_RUST_FRONTEND
               value: "1"
+            # GB10 compile + flashinfer autotune + cuda graph capture can exceed
+            # the default 600s engine startup timeout
+            - name: VLLM_ENGINE_READY_TIMEOUT_S
+              value: "1800"
           # GB10 (Grace Blackwell, unified memory): NVFP4 kv cache not supported,
           # use fp8 kv cache and 0.75 memory utilization per vllm recipe
+          # see README "Model & Runtime References" for the vllm GB10 recipe
           args:
-            - --model
             - Qwen/Qwen4-35B-A3B-FP8
             - --host
             - "0.0.0.0"
@@ -37,9 +61,14 @@ spec:
             - --trust-remote-code
             - --gpu-memory-utilization
             - "0.75"
+            # QSA/linear attention keeps kv cache small; room for long reasoning.
+            # drop back to 131072 if startup reports insufficient kv cache
             - --max-model-len
-            - "131072"
+            - "262144"
             - --kv-cache-dtype
+            - "fp8"
+            # Qwen Sparse Attention indexer cache
+            - --attention-config.indexer_kv_dtype
             - "fp8"
             - --tensor-parallel-size
             - "1"

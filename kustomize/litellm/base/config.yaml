@@ -1,0 +1,131 @@
+model_list:
+
+  # vllm: OpenAI-compatible endpoint on cyberdyne02 (one overlay active at a time)
+  # - model_name: qwen3.5-fast:35b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen3.5-35B-A3B
+  #     api_base: http://cyberdyne02-qwen35-vllm:8000/v1
+  #     api_key: "_none_"
+
+  # - model_name: qwen3.5-thinking:35b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen3.5-35B-A3B
+  #     api_base: http://cyberdyne02-qwen35-vllm:8000/v1
+  #     api_key: "_none_"
+  #     extra_body:
+  #       chat_template_kwargs:
+  #         enable_thinking: true
+
+  # cyberdyne01: external ollama host
+  # UPDATE: replace model name with whatever is pulled on cyberdyne01
+  - model_name: qwen3.8-fp8-fast:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne01-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+
+  - model_name: qwen3.8-fp8-thinking:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne01-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  - model_name: qwen3.8-fp8-fast:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne02-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+
+  - model_name: qwen3.8-fp8-thinking:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne02-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  - model_name: qwen3.8-fp8-fast:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+
+  - model_name: qwen3.8-fp8-thinking:27b
+    litellm_params:
+      model: openai/Qwen/Qwen3.8-27B-FP8
+      api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  # cyberdyne04: Qwen4 (GB10)
+  - model_name: qwen4-fp8-fast:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne04-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      # non-thinking sampling defaults (model card); checkpoint defaults are tuned
+      # for thinking mode. request params still override these.
+      temperature: 0.7
+      top_p: 0.8
+      presence_penalty: 1.5
+      extra_body:
+        top_k: 20
+
+  - model_name: qwen4-fp8-thinking:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne04-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  # cyberdyne02: embedding model
+  # - model_name: qwen3-embed:4b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen3-Embedding-4B
+  #     api_base: http://cyberdyne02-qwen-embed-vllm:8000/v1
+  #     api_key: "_none_"
+  #     mode: embedding
+
+  # cyberdyne02: reranker model
+  # - model_name: qwen3-reranker:4b
+  #   litellm_params:
+  #     model: hosted_vllm/Qwen/Qwen3-Reranker-4B
+  #     api_base: http://cyberdyne02-qwen-reranker-vllm:8000
+  #     api_key: "_none_"
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: true
+  control_plane_url: https://samwise-api-admin.library.ucdavis.edu
+  user_header_mappings:
+    - header_name: "X-OpenWebUI-User-Email"
+      litellm_user_role: "customer"
+
+router_settings:
+  routing_strategy: usage-based-routing-v2
+  timeout: 360

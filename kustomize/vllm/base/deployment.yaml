@@ -21,6 +21,14 @@ spec:
           env:
             - name: NVIDIA_VISIBLE_DEVICES
               value: "all"
+            # HF Hub read token (authenticated downloads / higher rate limits).
+            # optional so a missing secret doesn't block every GPU node
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+                  optional: true
           # Using vllm for GPU memory management
           # resources:
           #   limits:
