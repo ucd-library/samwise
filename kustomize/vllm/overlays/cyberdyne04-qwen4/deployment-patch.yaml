@@ -5,11 +5,11 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app: cyberdyne04-qwen38-vllm
+      app: cyberdyne04-qwen4-vllm
   template:
     metadata:
       labels:
-        app: cyberdyne04-qwen38-vllm
+        app: cyberdyne04-qwen4-vllm
     spec:
       # stop k8s from injecting env vars that cause vllm to fail
       enableServiceLinks: false
@@ -22,15 +22,21 @@ spec:
           effect: NoSchedule
       containers:
         - name: vllm
+          env:
+            - name: VLLM_USE_RUST_FRONTEND
+              value: "1"
+          # GB10 (Grace Blackwell, unified memory): NVFP4 kv cache not supported,
+          # use fp8 kv cache and 0.75 memory utilization per vllm recipe
           args:
             - --model
-            - Qwen/Qwen3.8-27B-FP8
+            - Qwen/Qwen4-35B-A3B-FP8
             - --host
             - "0.0.0.0"
             - --port
             - "8000"
+            - --trust-remote-code
             - --gpu-memory-utilization
-            - "0.80"
+            - "0.75"
             - --max-model-len
             - "131072"
             - --kv-cache-dtype
@@ -39,11 +45,11 @@ spec:
             - "1"
             - --enable-prefix-caching
             - --speculative-config
-            - '{"method":"mtp","num_speculative_tokens":3}'
+            - '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
             - --reasoning-parser
-            - "qwen3"
+            - "qwen4"
             - --enable-auto-tool-choice
             - --tool-call-parser
-            - "qwen3_coder"
-            - --default-chat-template-kwargs 
+            - "qwen4"
+            - --default-chat-template-kwargs
             - '{"enable_thinking": false}'

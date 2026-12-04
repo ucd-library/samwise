@@ -12,6 +12,7 @@ spec:
       labels:
         app: ollama-embedding
     spec:
+      runtimeClassName: nvidia
       containers:
         - name: ollama
           image: ollama/ollama:latest

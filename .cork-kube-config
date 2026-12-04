@@ -62,7 +62,7 @@
       "path" : "kustomize/vllm/overlays/cyberdyne03-qwen38"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne04-qwen38"
+      "path" : "kustomize/vllm/overlays/cyberdyne04-qwen4"
     },
     {
       "path" : "kustomize/litellm"

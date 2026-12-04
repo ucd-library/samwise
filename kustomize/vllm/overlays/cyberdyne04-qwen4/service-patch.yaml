@@ -4,10 +4,10 @@ metadata:
   name: vllm
 spec:
   selector:
-    app: cyberdyne04-qwen38-vllm
+    app: cyberdyne04-qwen4-vllm
   type: NodePort
   ports:
     - name: http
       port: 8000
       targetPort: 8000
-      nodePort: 30809
+      nodePort: 30810

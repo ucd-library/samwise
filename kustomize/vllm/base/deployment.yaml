@@ -12,9 +12,10 @@ spec:
       labels:
         app: vllm
     spec:
+      runtimeClassName: nvidia
       containers:
         - name: vllm
-          image: vllm/vllm-openai:v0.28.0
+          image: vllm/vllm-openai:v0.34.0
           ports:
             - containerPort: 8000
           env:
