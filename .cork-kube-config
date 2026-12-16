@@ -7,8 +7,9 @@
       "platform" : "microk8s",
       "namespace" : "samwise",
       "kubeconfig" : {
-        "secret" : "kubeconfig-dev-libk8s",
-        "context" : "microk8s"
+        "roles" : {
+          "admin" : { "secret" : "kubeconfig-samwise-prod-admin" }
+        }
       }
     }
   },
