@@ -1,81 +1,103 @@
 {
-  "project" : "samwise",
-
-  "environments" : {
-    "prod" : {
-      "project" : "digital-ucdavis-edu",
-      "platform" : "microk8s",
-      "namespace" : "samwise",
-      "kubeconfig" : {
-        "roles" : {
-          "admin" : { "secret" : "kubeconfig-samwise-prod-admin" }
+  "project": "samwise",
+  "environments": {
+    "prod": {
+      "project": "digital-ucdavis-edu",
+      "platform": "microk8s",
+      "namespace": "samwise",
+      "kubeconfig": {
+        "roles": {
+          "admin": {
+            "secret": "kubeconfig-samwise-prod-admin"
+          }
         }
       }
     }
   },
-
-  "secrets" : {
-    "prod" : [{
-      "k8sName" : "oauth-client-secret",
-      "mappings" : [{
-        "gcsmName" : "samwise-keycloak-client-secret",
-        "k8sProperty" : "secret"
-      }]
-    },{
-      "k8sName" : "oauth-litellm-client-secret",
-      "mappings" : [{
-        "gcsmName" : "samwise-litellm-keycloak-client-secret",
-        "k8sProperty" : "secret"
-      }]
-    },{
-      "k8sName" : "open-webui-tls",
-      "tls" : true,
-      "certGcsmName" : "lib-ssl-cert",
-      "keyGcsmName" : "lib-ssl-key"
-    },{
-      "k8sName" : "litellm-tls",
-      "tls" : true,
-      "certGcsmName" : "lib-ssl-cert",
-      "keyGcsmName" : "lib-ssl-key"
-    },{
-      "k8sName" : "litellm-secret",
-      "mappings" : [{
-        "gcsmName" : "samwise-litellm-master-key",
-        "k8sProperty" : "master-key"
-      }]
-    },{
-      "k8sName" : "hf-token",
-      "mappings" : [{
-        "gcsmName" : "samwise-hf-token",
-        "k8sProperty" : "token"
-      }]
-    }]
+  "secrets": {
+    "prod": [
+      {
+        "k8sName": "oauth-client-secret",
+        "mappings": [
+          {
+            "gcsmName": "samwise-keycloak-client-secret",
+            "k8sProperty": "secret"
+          }
+        ]
+      },
+      {
+        "k8sName": "oauth-litellm-client-secret",
+        "mappings": [
+          {
+            "gcsmName": "samwise-litellm-keycloak-client-secret",
+            "k8sProperty": "secret"
+          }
+        ]
+      },
+      {
+        "k8sName": "open-webui-tls",
+        "tls": true,
+        "certGcsmName": "lib-ssl-cert",
+        "keyGcsmName": "lib-ssl-key"
+      },
+      {
+        "k8sName": "litellm-tls",
+        "tls": true,
+        "certGcsmName": "lib-ssl-cert",
+        "keyGcsmName": "lib-ssl-key"
+      },
+      {
+        "k8sName": "litellm-secret",
+        "mappings": [
+          {
+            "gcsmName": "samwise-litellm-master-key",
+            "k8sProperty": "master-key"
+          }
+        ]
+      },
+      {
+        "k8sName": "hf-token",
+        "mappings": [
+          {
+            "gcsmName": "samwise-hf-token",
+            "k8sProperty": "token"
+          }
+        ]
+      }
+    ]
   },
-
-  "services" : [
+  "services": [
     {
-      "path" : "kustomize/postgres"
+      "path": "kustomize/postgres"
     },
     {
-      "path" : "kustomize/open-webui"
+      "path": "kustomize/open-webui"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne01-qwen38"
+      "path": "kustomize/vllm/overlays/cyberdyne01-qwen4",
+      "group": "vllm"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne02-qwen38"
+      "path": "kustomize/vllm/overlays/cyberdyne02-qwen4",
+      "group": "vllm"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne03-qwen38"
+      "path": "kustomize/vllm/overlays/cyberdyne03-qwen4",
+      "group": "vllm"
     },
     {
-      "path" : "kustomize/vllm/overlays/cyberdyne04-qwen4"
+      "path": "kustomize/vllm/overlays/cyberdyne04-gemma4",
+      "group": "vllm"
     },
     {
-      "path" : "kustomize/litellm"
+      "path": "kustomize/litellm"
     },
     {
-      "path" : "kustomize/litellm-proxy"
+      "path": "kustomize/litellm-proxy"
+    },
+    {
+      "path": "./networking/default-ns-isolation",
+      "group": "networking"
     }
   ]
 }

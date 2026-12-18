@@ -24,11 +24,10 @@ Samwise is available to all Library staff on the UC Davis network or VPN. There 
 
 | Model | Best For |
 |---|---|
-| `qwen3.5-fast:35b` | Quick questions, drafting, summarization — fastest response |
-| `qwen3.5-thinking:35b` | Complex reasoning, analysis, multi-step problems — slower but more thorough |
-| `qwen3.6-fast:35b` | Same as above with a newer model generation; supports very long documents (131k context) |
-| `qwen3.6-thinking:35b` | Deep reasoning with extended context — best for research-grade tasks |
-| `qwen3-embed:8b` | Embedding API for developers building search or semantic similarity features |
+| `qwen4-fp8-fast:35b` | Quick questions, drafting, summarization. Fastest response, 262k context. Served from three nodes. |
+| `qwen4-fp8-thinking:35b` | Complex reasoning, analysis, multi-step problems. Slower but more thorough. |
+| `gemma4-fp8-fast:26b` | Google Gemma 4 alternative for quick tasks. Accepts images. 131k context. |
+| `gemma4-fp8-thinking:26b` | Gemma 4 with reasoning enabled. |
 
 All models support **tool/function calling**, enabling AI agents that can invoke external systems as part of a workflow.
 
@@ -168,9 +167,9 @@ graph TD
 
 All vLLM nodes use the base image `vllm/vllm-openai:v0.34.0` ([release notes](https://github.com/vllm-project/vllm/releases/tag/v0.34.0)) unless an overlay overrides it.
 
-### cyberdyne04: Qwen4-35B-A3B-FP8 (Dell Pro Precision, NVIDIA GB10)
+### cyberdyne01-03: Qwen4-35B-A3B-FP8 (NVIDIA GB10)
 
-Overlay: `kustomize/vllm/overlays/cyberdyne04-qwen4`. LiteLLM models: `qwen4-fp8-fast:35b`, `qwen4-fp8-thinking:35b`.
+Overlays: `kustomize/vllm/overlays/cyberdyne0{1,2,3}-qwen4` (NodePorts 30811-30813). The `cyberdyne04-qwen4` overlay is the original test deployment and is no longer deployed. LiteLLM models: `qwen4-fp8-fast:35b`, `qwen4-fp8-thinking:35b`. Each name is registered once per node, so LiteLLM spreads requests across all three.
 
 - [vLLM recipe: DGX Spark / GB10](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B?hardware=dgx_spark_gb10) (our args are based on this)
 - [vLLM recipe: all hardware](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)
@@ -183,6 +182,23 @@ GB10 notes:
 - CPU and GPU share 128 GB of memory. `--gpu-memory-utilization 0.75` leaves room for the host, including the roughly 20 GB N-gram embedding table that vLLM offloads to host RAM. Do not raise it.
 - The overlay pins `vllm/vllm-openai:qwen4` because v0.34.0 does not include the `qwen4` tool and reasoning parsers. Remove the `image:` override once a tagged vLLM release includes them.
 - We leave out the recipe's `--disable-flashinfer-autotune`: it speeds up startup but slows prefill.
+
+### cyberdyne04: Gemma 4 26B-A4B FP8 (Dell Pro Precision, NVIDIA GB10)
+
+Overlay: `kustomize/vllm/overlays/cyberdyne04-gemma4` (NodePort 30814). LiteLLM models: `gemma4-fp8-fast:26b`, `gemma4-fp8-thinking:26b`.
+
+- [vLLM recipe: DGX Spark / GB10](https://recipes.vllm.ai/Google/gemma-4-26B-A4B-it?hardware=dgx_spark_gb10) (our args are based on this)
+- [Model card: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic](https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic)
+- [Model card: google/gemma-4-26B-A4B-it](https://huggingface.co/google/gemma-4-26B-A4B-it) (sampling parameters, thinking controls)
+- [MTP drafter: google/gemma-4-26B-A4B-it-assistant](https://huggingface.co/google/gemma-4-26B-A4B-it-assistant)
+
+GB10 notes:
+- We chose the 26B-A4B MoE because it has only 3.8B active parameters. GB10 decode speed is limited by memory bandwidth, so this is about as fast as Qwen4. The 31B dense model is several times slower on GB10.
+- The FP8 checkpoint is used instead of NVFP4, because NVFP4 MoE kernels have been unreliable on SM121. The GB10 recipe's NVFP4 setup also needs a community vLLM image.
+- `--gpu-memory-utilization 0.80` follows the recipe. Unlike Qwen4, Gemma does not offload an N-gram table to host RAM.
+- `--max-model-len 131072` is the native context in `config.json`. The recipe sets 262144, which is beyond it.
+- MTP speculative decoding uses Google's assistant drafter. If engine init fails, set `num_speculative_tokens` to 1. If it still fails, remove `--speculative-config`. Without MTP, decode is about 25% slower.
+- Sampling (temperature 1.0, top_p 0.95, top_k 64) is set in LiteLLM, per the model card.
 
 > "You've left out one of the chief characters, Samwise the Brave. Frodo wouldn't have got far without Sam."
 >

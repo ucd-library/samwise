@@ -16,70 +16,11 @@ model_list:
   #       chat_template_kwargs:
   #         enable_thinking: true
 
-  # cyberdyne01: external ollama host
-  # UPDATE: replace model name with whatever is pulled on cyberdyne01
-  - model_name: qwen3.8-fp8-fast:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne01-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-
-  - model_name: qwen3.8-fp8-thinking:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne01-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: true
-
-  - model_name: qwen3.8-fp8-fast:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne02-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-
-  - model_name: qwen3.8-fp8-thinking:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne02-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: true
-
-  - model_name: qwen3.8-fp8-fast:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-
-  - model_name: qwen3.8-fp8-thinking:27b
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B-FP8
-      api_base:  http://cyberdyne03-qwen38-vllm:8000/v1
-      api_key: "_none_"
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000005
-      extra_body:
-        chat_template_kwargs:
-          enable_thinking: true
-
-  # cyberdyne04: Qwen4 (GB10)
+  # cyberdyne01-03: Qwen4 (GB10). same model name on each node, litellm load balances
   - model_name: qwen4-fp8-fast:35b
     litellm_params:
       model: openai/Qwen/Qwen4-35B-A3B-FP8
-      api_base:  http://cyberdyne04-qwen4-vllm:8000/v1
+      api_base:  http://cyberdyne01-qwen4-vllm:8000/v1
       api_key: "_none_"
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000005
@@ -94,11 +35,92 @@ model_list:
   - model_name: qwen4-fp8-thinking:35b
     litellm_params:
       model: openai/Qwen/Qwen4-35B-A3B-FP8
-      api_base:  http://cyberdyne04-qwen4-vllm:8000/v1
+      api_base:  http://cyberdyne01-qwen4-vllm:8000/v1
       api_key: "_none_"
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000005
       extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  - model_name: qwen4-fp8-fast:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne02-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      # non-thinking sampling defaults (model card); checkpoint defaults are tuned
+      # for thinking mode. request params still override these.
+      temperature: 0.7
+      top_p: 0.8
+      presence_penalty: 1.5
+      extra_body:
+        top_k: 20
+
+  - model_name: qwen4-fp8-thinking:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne02-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  - model_name: qwen4-fp8-fast:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne03-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      # non-thinking sampling defaults (model card); checkpoint defaults are tuned
+      # for thinking mode. request params still override these.
+      temperature: 0.7
+      top_p: 0.8
+      presence_penalty: 1.5
+      extra_body:
+        top_k: 20
+
+  - model_name: qwen4-fp8-thinking:35b
+    litellm_params:
+      model: openai/Qwen/Qwen4-35B-A3B-FP8
+      api_base:  http://cyberdyne03-qwen4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: true
+
+  # cyberdyne04: Gemma 4 26B-A4B (GB10)
+  # sampling per model card (same for thinking and non-thinking).
+  # request params still override these.
+  - model_name: gemma4-fp8-fast:26b
+    litellm_params:
+      model: openai/RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+      api_base:  http://cyberdyne04-gemma4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      temperature: 1.0
+      top_p: 0.95
+      extra_body:
+        top_k: 64
+
+  - model_name: gemma4-fp8-thinking:26b
+    litellm_params:
+      model: openai/RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+      api_base:  http://cyberdyne04-gemma4-vllm:8000/v1
+      api_key: "_none_"
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      temperature: 1.0
+      top_p: 0.95
+      extra_body:
+        top_k: 64
         chat_template_kwargs:
           enable_thinking: true
 

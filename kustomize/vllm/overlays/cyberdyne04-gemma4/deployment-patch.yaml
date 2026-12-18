@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+spec:
+  selector:
+    matchLabels:
+      app: cyberdyne04-gemma4-vllm
+  template:
+    metadata:
+      labels:
+        app: cyberdyne04-gemma4-vllm
+    spec:
+      # stop k8s from injecting env vars that cause vllm to fail
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: cyberdyne04.library.ucdavis.edu
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: gpu-inference
+          effect: NoSchedule
+      # pre-fetch target + MTP drafter weights into the shared hf cache so
+      # vllm startup is not bound by download time. no-op when already cached.
+      initContainers:
+        - name: model-download
+          image: vllm/vllm-openai:v0.34.0
+          command:
+            - sh
+            - -c
+            - hf download RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic && hf download google/gemma-4-26B-A4B-it-assistant
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+                  optional: true
+          volumeMounts:
+            - name: vllm-cache
+              mountPath: /root/.cache/huggingface
+      containers:
+        - name: vllm
+          env:
+            # per vllm recipe for gemma 4 on DGX Spark / GB10
+            - name: VLLM_USE_V2_MODEL_RUNNER
+              value: "1"
+            # GB10 compile + flashinfer autotune + cuda graph capture can exceed
+            # the default 600s engine startup timeout
+            - name: VLLM_ENGINE_READY_TIMEOUT_S
+              value: "1800"
+          # Gemma 4 26B-A4B (MoE, 3.8B active) FP8-dynamic weights. FP8 instead of
+          # NVFP4: NVFP4 MoE kernels are unreliable on GB10 (SM121).
+          # see README "Model & Runtime References" for the vllm GB10 recipe
+          args:
+            - RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+            # recipe value for GB10 (128GB unified memory shared with the host)
+            - --gpu-memory-utilization
+            - "0.80"
+            # native context length from config.json
+            - --max-model-len
+            - "131072"
+            - --kv-cache-dtype
+            - "fp8"
+            - --tensor-parallel-size
+            - "1"
+            - --enable-prefix-caching
+            # MTP via google's assistant drafter. if engine init fails, try
+            # num_speculative_tokens 1, then drop this flag entirely
+            - --speculative-config
+            - '{"method":"mtp","model":"google/gemma-4-26B-A4B-it-assistant","num_speculative_tokens":4,"moe_backend":"triton"}'
+            - --reasoning-parser
+            - "gemma4"
+            - --enable-auto-tool-choice
+            - --tool-call-parser
+            - "gemma4"
+            - --default-chat-template-kwargs
+            - '{"enable_thinking": false}'
